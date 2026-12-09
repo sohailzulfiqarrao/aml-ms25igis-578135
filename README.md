@@ -14,6 +14,7 @@ single GitHub Pages site.
 |---|---|---|---|---|
 | 01 – Predicting Evapotranspiration over Islamabad | [`Assignments/Assignment 1/`](Assignments/Assignment%201/) | [open](https://sohailzulfiqarrao.github.io/aml-ms25igis-578135/Assignments/Assignment%201/) | [report](Assignments/Assignment%201/report.md) | [notebook](Assignments/Assignment%201/Islamabd_MLR_Assignment.ipynb) |
 | 02 – Clustering E-commerce Product Offers | [`Assignments/Assignment 2/`](Assignments/Assignment%202/) | [open](https://sohailzulfiqarrao.github.io/aml-ms25igis-578135/Assignments/Assignment%202/) | [report](Assignments/Assignment%202/report.md), [PDF](https://sohailzulfiqarrao.github.io/aml-ms25igis-578135/Assignments/Assignment%202/Clustering_Report.pdf) | [notebook](Assignments/Assignment%202/Clustering_Assignment.ipynb), [HTML](https://sohailzulfiqarrao.github.io/aml-ms25igis-578135/Assignments/Assignment%202/Clustering_Assignment.html) |
+| 03 – Predicting Above-Ground Biomass with Support Vector Regression | [`Assignments/Assignment 3/`](Assignments/Assignment%203/) | [open](https://sohailzulfiqarrao.github.io/aml-ms25igis-578135/Assignments/Assignment%203/) | [report](Assignments/Assignment%203/report.md) | [notebook](Assignments/Assignment%203/SVR_AGB_Assignment.ipynb) |
 
 ## Layout
 
@@ -34,6 +35,8 @@ Assignments/Assignment 1/    Assignment 01: multiple linear regression
 Assignments/Assignment 2/    Assignment 02: clustering
     index.html  report.md  images/  Clustering_Assignment.ipynb  Clustering_Assignment.html
     Clustering_Report.pdf  Clustering_Summary_1page.pdf  pricerunner_aggregate.csv  requirements.txt
+Assignments/Assignment 3/    Assignment 03: support vector regression
+    index.html  report.md  images/  SVR_AGB_Assignment.ipynb  SVM_Regression.xlsx
 ```
 
 Each new assignment gets its own folder under `Assignments/` and a new card on the landing page.
@@ -74,6 +77,7 @@ Then open:
 | Landing page | `http://127.0.0.1:5500/` |
 | Assignment 01 | `http://127.0.0.1:5500/Assignments/Assignment%201/` |
 | Assignment 02 | `http://127.0.0.1:5500/Assignments/Assignment%202/` |
+| Assignment 03 | `http://127.0.0.1:5500/Assignments/Assignment%203/` |
 
 To run the Assignment 1 notebook, use Jupyter from the `Assignments/Assignment 1` folder, where it finds `Islamabad_Data.csv`:
 
@@ -95,6 +99,17 @@ jupyter notebook
 
 Or open it in [Google Colab](https://colab.research.google.com/github/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%202/Clustering_Assignment.ipynb)
 and choose Runtime, Run all; there is nothing to upload.
+
+To run the Assignment 3 notebook, use Jupyter from the `Assignments/Assignment 3` folder, where it finds
+`SVM_Regression.xlsx` (about 2 minutes):
+
+```
+pip install notebook pandas openpyxl scikit-learn matplotlib seaborn tabulate
+jupyter notebook
+```
+
+Or open it in [Google Colab](https://colab.research.google.com/github/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%203/SVR_AGB_Assignment.ipynb)
+and upload the Excel file to the session first.
 
 ## Publish updates
 

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>Assignment 3 | Predicting Above-Ground Biomass with Support Vector Regression</title>
+   <meta name="description" content="Support vector regression predicting forest above-ground biomass from elevation, aspect and location: 150 plots, log target, circular aspect, a 128-configuration kernel search, baselines and a permutation test.">
+   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a2f4f'/%3E%3Cpath d='M7 23l6-7 5 4 7-11' fill='none' stroke='%23e3a72f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+   <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body class="theme-forest">
+
+<header class="masthead">
+   <div class="wrap">
+      <img class="logo" src="../../assets/nust-logo.jpg" alt="NUST logo: Defining futures">
+      <div class="titles">
+         <h1>Assignment 3</h1>
+         <p class="sub">Support vector regression &middot; Applied Machine Learning, Fall 2026</p>
+      </div>
+   </div>
+</header>
+
+<main>
+   <p class="wrap crumb"><a href="../../">&larr; All assignments</a></p>
+
+   <section class="wrap profile" aria-label="Student">
+      <dl>
+         <div class="item"><dt>Student</dt><dd>Sohail Zulfiqar</dd></div>
+         <div class="item"><dt>Registration ID</dt><dd>578135</dd></div>
+         <div class="item"><dt>Program</dt><dd>MS GIS &amp; RS, 2025</dd></div>
+         <div class="item"><dt>Instructor</dt><dd>Dr Hammad Gilani</dd></div>
+      </dl>
+   </section>
+
+   <section class="wrap profile results" aria-label="Results">
+      <dl>
+         <div class="item"><dt>Forest plots</dt><dd>150<small>4 terrain and location predictors</small></dd></div>
+         <div class="item"><dt>Selected model</dt><dd>RBF<small>C 0.1, &epsilon; 0.5, &gamma; 1, 66 support vectors</small></dd></div>
+         <div class="item"><dt>Test R&sup2;</dt><dd>&minus;0.084<small>RMSE 177.3 Mg/ha, 30 plots</small></dd></div>
+         <div class="item"><dt>5-fold CV R&sup2;</dt><dd>&minus;0.056<small>mean, &plusmn;0.066; mean-only &minus;0.045</small></dd></div>
+      </dl>
+   </section>
+
+   <div class="wrap section-head">
+      <h2 id="aim-title">Objective and data</h2>
+   </div>
+   <section class="wrap prose" aria-labelledby="aim-title">
+      <p>
+         Predict plot-level above-ground biomass, <code>AGB</code>, from terrain and location, using support vector
+         regression. The dataset has 150 forest plots and four candidate predictors.
+      </p>
+      <div class="panel table-wrap">
+         <table class="data text">
+            <thead><tr><th>Variable</th><th>Role</th><th>Meaning</th></tr></thead>
+            <tbody>
+               <tr><td><code>AGB</code></td><td>Target</td><td>Above-ground biomass, Mg/ha (7.8 to 828.2), modelled as ln(AGB)</td></tr>
+               <tr><td><code>Longitude</code>, <code>Latitude</code></td><td>Predictor</td><td>Plot centre, decimal degrees</td></tr>
+               <tr><td><code>Elevation_m</code></td><td>Predictor</td><td>Elevation, m (443 to 3520)</td></tr>
+               <tr><td><code>Aspect_deg</code></td><td>Predictor</td><td>Slope aspect, degrees from north, used as northness and eastness</td></tr>
+               <tr><td><code>Plot_ID</code></td><td>Identifier</td><td>Field plot number, not used as a predictor</td></tr>
+            </tbody>
+         </table>
+      </div>
+   </section>
+
+   <div class="wrap section-head">
+      <h2 id="method-title">Method</h2>
+      <p class="section-note">The steps of the notebook, in order.</p>
+   </div>
+   <section class="wrap" aria-labelledby="method-title">
+      <div class="panel">
+         <ol class="steps">
+            <li><strong>Completeness audit.</strong> All 150 rows are complete: no nulls, no sentinel values and no duplicate locations.</li>
+            <li><strong>Log target.</strong> AGB is right-skewed (skewness 2.20, 8 plots beyond the upper IQR fence). The high values are real, so they are kept; the model is fitted on ln(AGB) (skewness &minus;0.33) and predictions are transformed back to Mg/ha. On the log scale SVR&rsquo;s single tube width means a fixed percentage error.</li>
+            <li><strong>Circular aspect.</strong> Aspect becomes northness = cos(aspect) and eastness = sin(aspect), so 1&deg; and 359&deg; sit together. Five features in all.</li>
+            <li><strong>Split and scaling.</strong> An 80/20 split (120 training plots, 30 test plots, seed 42). A <code>StandardScaler</code> inside the pipeline is fitted on each fold&rsquo;s training rows only.</li>
+            <li><strong>Hyperparameter search.</strong> <code>GridSearchCV</code>, 5-fold, over 128 configurations: linear, polynomial and RBF kernels, C 0.01 to 100, &epsilon; 0.05 to 0.5, &gamma; 0.01 to 3.</li>
+            <li><strong>Evaluate.</strong> Test scores against the training mean, 5-fold CV, 5-fold CV repeated 10 times against a mean-only model and linear regression, and a 200-shuffle permutation test.</li>
+         </ol>
+      </div>
+   </section>
+
+   <div class="wrap section-head">
+      <h2 id="results-title">Results</h2>
+   </div>
+   <section class="wrap" aria-labelledby="results-title">
+      <div class="panel table-wrap">
+         <h3>Kernel search</h3>
+         <table class="data">
+            <thead><tr><th>Kernel</th><th class="num">Best C</th><th class="num">Best &epsilon;</th><th class="num">Best &gamma; / degree</th><th class="num">CV R&sup2;</th></tr></thead>
+            <tbody>
+               <tr class="key"><td>RBF (selected)</td><td class="num">0.1</td><td class="num">0.5</td><td class="num">&gamma; = 1</td><td class="num">&minus;0.053</td></tr>
+               <tr><td>Polynomial</td><td class="num">1</td><td class="num">0.05</td><td class="num">degree 2</td><td class="num">&minus;0.059</td></tr>
+               <tr><td>Linear</td><td class="num">0.01</td><td class="num">0.5</td><td class="num">&ndash;</td><td class="num">&minus;0.072</td></tr>
+            </tbody>
+         </table>
+      </div>
+
+      <div class="panel table-wrap">
+         <h3>Train and test scores</h3>
+         <table class="data">
+            <thead><tr><th>Partition</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">R&sup2;</th><th class="num">R&sup2; (ln)</th><th class="num">MAPE %</th></tr></thead>
+            <tbody>
+               <tr><td>SVR, training (120 plots)</td><td class="num">79.28</td><td class="num">124.73</td><td class="num">0.050</td><td class="num">0.121</td><td class="num">92.3</td></tr>
+               <tr class="key"><td>SVR, testing (30 plots)</td><td class="num">112.21</td><td class="num">177.31</td><td class="num">&minus;0.084</td><td class="num">0.084</td><td class="num">130.1</td></tr>
+               <tr><td>Training mean, on test</td><td class="num">117.08</td><td class="num">173.17</td><td class="num">&minus;0.034</td><td class="num">&minus;0.067</td><td class="num">177.3</td></tr>
+               <tr><td>Training median, on test</td><td class="num">119.12</td><td class="num">186.04</td><td class="num">&minus;0.194</td><td class="num">&minus;0.006</td><td class="num">125.6</td></tr>
+            </tbody>
+         </table>
+      </div>
+
+      <div class="panel table-wrap">
+         <h3>5-fold cross-validation of the selected SVR</h3>
+         <table class="data">
+            <thead><tr><th>Fold</th><th class="num">R&sup2;</th><th class="num">RMSE (Mg/ha)</th></tr></thead>
+            <tbody>
+               <tr><td>Fold 1</td><td class="num">&minus;0.0842</td><td class="num">177.31</td></tr>
+               <tr><td>Fold 2</td><td class="num">&minus;0.1668</td><td class="num">139.34</td></tr>
+               <tr><td>Fold 3</td><td class="num">&minus;0.0007</td><td class="num">122.00</td></tr>
+               <tr><td>Fold 4</td><td class="num">0.0165</td><td class="num">151.28</td></tr>
+               <tr><td>Fold 5</td><td class="num">&minus;0.0446</td><td class="num">102.24</td></tr>
+               <tr class="key"><td>Mean (&plusmn; std)</td><td class="num">&minus;0.0560 (&plusmn;0.0656)</td><td class="num">138.43 (&plusmn;25.52)</td></tr>
+            </tbody>
+         </table>
+      </div>
+
+      <div class="panel table-wrap">
+         <h3>All models, 5-fold CV repeated 10 times</h3>
+         <table class="data">
+            <thead><tr><th>Model</th><th class="num">Mean R&sup2;</th><th class="num">Std</th><th class="num">RMSE (Mg/ha)</th></tr></thead>
+            <tbody>
+               <tr><td>Predict the mean</td><td class="num">&minus;0.045</td><td class="num">0.102</td><td class="num">136.0</td></tr>
+               <tr class="key"><td>SVR, RBF</td><td class="num">&minus;0.049</td><td class="num">0.083</td><td class="num">137.3</td></tr>
+               <tr><td>SVR, polynomial</td><td class="num">&minus;0.058</td><td class="num">0.131</td><td class="num">137.4</td></tr>
+               <tr><td>SVR, linear</td><td class="num">&minus;0.084</td><td class="num">0.085</td><td class="num">139.3</td></tr>
+               <tr><td>Linear regression on ln AGB</td><td class="num">&minus;0.136</td><td class="num">0.115</td><td class="num">142.5</td></tr>
+            </tbody>
+         </table>
+      </div>
+   </section>
+
+   <div class="wrap section-head">
+      <h2 id="figures-title">Figures</h2>
+      <p class="section-note">Outputs of the notebook, not redrawn.</p>
+   </div>
+   <section class="wrap figures" aria-labelledby="figures-title">
+      <figure class="wide">
+         <img src="images/agb-distribution.png" width="2509" height="704" loading="lazy" alt="Histograms of AGB on the raw and log scales, beside a map of the 150 plots coloured by ln AGB">
+         <figcaption><strong>Target distribution.</strong> Raw AGB is right-skewed (2.20); ln(AGB) is close to symmetric (&minus;0.33). High and low biomass plots sit side by side.</figcaption>
+      </figure>
+      <figure>
+         <img src="images/correlation-matrix.png" width="1277" height="1032" loading="lazy" alt="Correlation matrix heatmap of the predictors, AGB and ln AGB">
+         <figcaption><strong>Correlation matrix.</strong> No predictor correlates with AGB beyond |r| = 0.14 on either scale.</figcaption>
+      </figure>
+      <figure>
+         <img src="images/hyperparameter-heatmap.png" width="1149" height="809" loading="lazy" alt="Heat map of RBF-SVR cross-validated R squared across C and gamma">
+         <figcaption><strong>Hyperparameter grid.</strong> Every cell is negative, and scores collapse as C and &gamma; grow together (&minus;3.04 at C = 100, &gamma; = 0.5).</figcaption>
+      </figure>
+      <figure class="wide">
+         <img src="images/svr-epsilon-tube.png" width="2534" height="704" loading="lazy" alt="Three panels of a one-predictor RBF-SVR on elevation with the epsilon tube shaded and support vectors circled">
+         <figcaption><strong>The &epsilon;-tube.</strong> A teaching view on elevation alone: points inside the tube cost nothing, the circled support vectors define the fit. C = 0.1 is flat, C = 1 bends gently, C = 100 with &gamma; = 30 chases single plots.</figcaption>
+      </figure>
+      <figure class="wide">
+         <img src="images/model-comparison.png" width="2231" height="734" loading="lazy" alt="Box plots of repeated cross-validation R squared for five models, beside a histogram of permutation test scores">
+         <figcaption><strong>Baselines and permutation test.</strong> Every model is centred below R&sup2; = 0; the RBF-SVR ties with predicting the mean. Only 6 of 200 shuffled targets score as well as the real data (p = 0.035).</figcaption>
+      </figure>
+      <figure class="wide">
+         <img src="images/model-evaluation.png" width="2083" height="734" loading="lazy" alt="Observed against predicted AGB on the test plots with a 1:1 line, beside a histogram of the residuals">
+         <figcaption><strong>Model fit.</strong> Predictions span only 90 to 135 Mg/ha against observations of 12 to 717 Mg/ha, a flat band rather than the 1:1 line.</figcaption>
+      </figure>
+   </section>
+
+   <div class="wrap section-head">
+      <h2 id="notes-title">Reading the diagnostics</h2>
+   </div>
+   <section class="wrap" aria-labelledby="notes-title">
+      <div class="panel note">
+         <ul class="steps">
+            <li><strong>No predictive skill.</strong> Test R&sup2; is &minus;0.084 and the CV mean &minus;0.056: the model does not predict unseen plots better than the training mean. The permutation test shows a faint signal (p = 0.035), too weak to be useful.</li>
+            <li><strong>The search confirms it.</strong> For the RBF and linear kernels it picked the smallest C and the widest tube on offer: with nothing to follow, the best model stays nearly flat.</li>
+            <li><strong>Back-transformation bias.</strong> Fitted on ln(AGB) and transformed back, the model predicts close to the geometric mean, below the arithmetic mean of 151 Mg/ha.</li>
+            <li><strong>The predictors are the limit.</strong> Biomass depends on stand structure and forest type. NDVI and red-edge indices, SAR backscatter, lidar canopy height (GEDI), slope and forest type would give the SVR something to learn.</li>
+         </ul>
+      </div>
+   </section>
+
+   <div class="wrap section-head">
+      <h2 id="run-title">Run the notebook</h2>
+      <p class="section-note">Three ways to work with it.</p>
+   </div>
+   <section class="wrap how" aria-labelledby="run-title">
+      <div class="item">
+         <h3>Read it on GitHub</h3>
+         <p>GitHub renders the notebook with its code, output and plots.</p>
+         <p><a class="button" href="https://github.com/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%203/SVR_AGB_Assignment.ipynb">Open notebook</a></p>
+      </div>
+      <div class="item">
+         <h3>Run it in Colab</h3>
+         <p>Google Colab already has pandas, scikit-learn and Matplotlib. Upload <code>SVM_Regression.xlsx</code> to the session first, since the notebook reads it from its working folder.</p>
+         <p><a class="button" href="https://colab.research.google.com/github/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%203/SVR_AGB_Assignment.ipynb">Open in Colab</a>
+            &nbsp;<a href="https://github.com/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%203/SVM_Regression.xlsx">SVM_Regression.xlsx</a></p>
+      </div>
+      <div class="item">
+         <h3>Run it locally</h3>
+         <p>Clone the repository, then from the <code>Assignment 3</code> folder:</p>
+<pre>pip install notebook pandas openpyxl scikit-learn matplotlib seaborn tabulate
+jupyter notebook</pre>
+      </div>
+   </section>
+</main>
+
+<footer>
+   <div class="wrap">
+      <p>Applied Machine Learning &middot; Fall 2026 &middot; Institute of Geographical Information Systems, School of
+         Civil and Environmental Engineering, National University of Sciences and Technology, Islamabad.</p>
+      <p style="flex: 0 1 auto"><a href="https://github.com/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%203/report.md">Report</a> &middot;
+         <a href="https://github.com/sohailzulfiqarrao/aml-ms25igis-578135">Repository</a></p>
+   </div>
+</footer>
+
+</body>
+</html>

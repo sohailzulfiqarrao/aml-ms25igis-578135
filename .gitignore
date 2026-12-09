@@ -1,4 +1,4 @@
-# This repository publishes the assignments only (Assignment 1 and Assignment 2).
+# This repository publishes the assignments only (Assignments 1 to 3).
 # Remove a line below to add that folder to the repository later.
 
 # In-class notebooks
@@ -12,6 +12,9 @@ Lec/
 
 # Loose copy of a file that already lives in Assignments/Assignment 1/ (byte-identical)
 /Islamabad_Data.csv
+
+# Loose copy of the data that lives in Assignments/Assignment 3/ (byte-identical)
+/Assignments/SVM_Regression.xlsx
 
 # Other files in the Assignment 1 folder that are not the Islamabad assignment:
 # the wheat-yield notebook (and its loose copy) and the salary data
@@ -29,6 +32,9 @@ Assignments/Assignment 2/*.docx
 Assignments/Assignment 2/Clustering_Assignment_Report.pdf
 Assignments/Assignment 2/models/
 Assignments/Assignment 2/results/
+
+# Tables the Assignment 3 notebook regenerates whenever it is run
+Assignments/Assignment 3/*.csv
 
 # Local helper script for pushing updates; it stays on this machine
 commit.bat
