@@ -128,7 +128,7 @@ Predictions on the test plots span only 90.4 to 135.2 Mg/ha while observations s
 | `SVM_Regression.xlsx` | Its input data |
 | `index.html`, `images/` | The results page and the six figures written by the notebook |
 
-The notebook reads `SVM_Regression.xlsx` from its working folder. Run it from this folder with Jupyter, or open it in [Google Colab](https://colab.research.google.com/github/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%203/SVR_AGB_Assignment.ipynb) and upload the Excel file first:
+The notebook asks for the data file each time it runs. In [Google Colab](https://colab.research.google.com/github/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%203/SVR_AGB_Assignment.ipynb) a Choose Files button appears under the cell; in Jupyter on your own computer a file dialog opens, which may sit behind the browser. Choose `SVM_Regression.xlsx`, or a CSV with the same columns. Cancelling the dialog uses `SVM_Regression.xlsx` from the working folder. To run it locally, from this folder:
 
 ```
 pip install notebook pandas openpyxl scikit-learn matplotlib seaborn tabulate

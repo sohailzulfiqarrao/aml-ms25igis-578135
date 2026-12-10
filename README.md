@@ -100,8 +100,9 @@ jupyter notebook
 Or open it in [Google Colab](https://colab.research.google.com/github/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%202/Clustering_Assignment.ipynb)
 and choose Runtime, Run all; there is nothing to upload.
 
-To run the Assignment 3 notebook, use Jupyter from the `Assignments/Assignment 3` folder, where it finds
-`SVM_Regression.xlsx` (about 2 minutes):
+To run the Assignment 3 notebook, use Jupyter from the `Assignments/Assignment 3` folder (about 2 minutes). When it
+runs it asks for the data file: a file dialog opens (it may sit behind the browser); choose `SVM_Regression.xlsx`, or
+cancel to use that file from the folder:
 
 ```
 pip install notebook pandas openpyxl scikit-learn matplotlib seaborn tabulate
@@ -109,7 +110,7 @@ jupyter notebook
 ```
 
 Or open it in [Google Colab](https://colab.research.google.com/github/sohailzulfiqarrao/aml-ms25igis-578135/blob/main/Assignments/Assignment%203/SVR_AGB_Assignment.ipynb)
-and upload the Excel file to the session first.
+and choose Runtime, Run all; a Choose Files button appears under the cell, where you pick `SVM_Regression.xlsx`.
 
 ## Publish updates
 
